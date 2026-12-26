@@ -299,6 +299,11 @@ Both strips operate concurrently with real-time audio synchronization:
 
 ### 4. Perceptual Color Palettes (OKLab)
 
+For audio styles that sample a palette, use the desktop palette menu or set
+`audio.palette_mode` in `config.yaml`. Try `blue_hour` for indigo through teal,
+`citrus_grove` for leaf green through tangerine, or `rose_quartz` for lilac
+through peach. Choose `auto` to follow the track again.
+
 * **Auto (Mood-based):** Dynamically derived from track energy, valence, and detected musical key.
 * **Sunset:** Deep night purple -> crimson -> sunset orange -> warm amber -> golden light.
 * **Forest:** Abyssal pine -> emerald -> spring leaf -> lime zest -> sunlight canopy.

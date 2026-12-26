@@ -23,6 +23,14 @@ NUM_SEGMENTS = 50
 DEFAULT_PALETTE = [(215, 85, 75), (180, 90, 80), (280, 80, 70), (45, 95, 85)]
 
 
+# Named audio palettes in Tapo HSV (degrees, saturation %, brightness %).
+STYLE_PALETTES = {
+    "blue_hour": [(236, 80, 45), (218, 75, 73), (192, 65, 88), (174, 40, 95)],
+    "citrus_grove": [(126, 78, 52), (86, 72, 78), (54, 85, 96), (28, 88, 92)],
+    "rose_quartz": [(276, 50, 68), (314, 55, 85), (345, 52, 94), (16, 42, 98)],
+}
+
+
 # ── Continuous OKLab Palette Interpolation ───────────────────────────────────
 
 @functools.lru_cache(maxsize=1024)
@@ -284,6 +292,8 @@ class VisualStyle:
             self.measured_latency_s = max(0.0, min(1.0, float(measured_latency_s)))
 
     def get_palette(self, state: MusicState) -> List[Tuple[int, int, int]]:
+        if self.palette_mode in STYLE_PALETTES:
+            return STYLE_PALETTES[self.palette_mode]
         if self.palette_mode in ("album_art", "artwork"):
             try:
                 from src.artwork_sync import get_artwork_provider
@@ -361,7 +371,11 @@ class MovieStyle(VisualStyle):
         audio_reactivity: Optional[float] = None,
         **kwargs: Any,
     ):
-        super().set_params(speed, intensity, palette_mode, preset_palette, measured_latency_s)
+        super().set_params(
+            speed=speed, intensity=intensity, palette_mode=palette_mode,
+            preset_palette=preset_palette, measured_latency_s=measured_latency_s,
+            **kwargs,
+        )
         if room_level is not None:
             self.room_level = max(5.0, min(50.0, float(room_level)))
         if brightness_cap is not None:
@@ -2430,6 +2444,8 @@ class LofiVinylStyle(VisualStyle):
         self._swell: float = 0.0
 
     def get_palette(self, state: MusicState) -> List[Tuple[int, int, int]]:
+        if self.palette_mode in STYLE_PALETTES:
+            return super().get_palette(state)
         if self._preset_palette:
             return self._preset_palette
         if state.palette and state.palette != DEFAULT_PALETTE:
