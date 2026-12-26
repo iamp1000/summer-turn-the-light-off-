@@ -7,6 +7,14 @@ import socket
 import time
 import customtkinter as ctk
 from src.colorpicker import ModernColorPicker
+from src.visual_styles import STYLE_PALETTES
+
+PALETTE_MODES = {
+    "auto": "Auto (Key/Chroma)",
+    "album_art": "Album Art (Windows Media)",
+    "fixed": "Fixed (Current)",
+    **{name: name.replace("_", " ").title() for name in STYLE_PALETTES},
+}
 
 # ── Dynamic Glassmorphism Theme Palettes (Matching Reference Designs) ──────────
 THEMES = {
@@ -340,7 +348,7 @@ class TapoGUI:
         }
         self.style_speed = 1.0
         self.style_intensity = 1.0
-        self.style_palette_mode = "auto"
+        self.style_palette_mode = hub.config.get("audio", {}).get("palette_mode", "auto")
         self._click_test_active = False
         self._click_test_timer = None
         self.quick_level_buttons = {}
@@ -1122,12 +1130,12 @@ class TapoGUI:
             text_color=t["text_secondary"]
         ).pack(side="left")
         self.palette_mode_opt = ctk.CTkOptionMenu(
-            palette_row, values=["Auto (Key/Chroma)", "Album Art (Windows Media)", "Fixed (Current)"],
+            palette_row, values=list(PALETTE_MODES.values()),
             command=self._on_palette_mode_selected, fg_color=t["surface_raised"],
             button_color=t["surface_high"], text_color=t["text_primary"],
             height=34, corner_radius=7, font=ctk.CTkFont(size=12)
         )
-        self.palette_mode_opt.set("Auto (Key/Chroma)")
+        self.palette_mode_opt.set(PALETTE_MODES.get(self.style_palette_mode, PALETTE_MODES["auto"]))
         self.palette_mode_opt.pack(side="right")
 
         accents_row = ctk.CTkFrame(tuning_inner, fg_color="transparent")
@@ -2545,12 +2553,7 @@ class TapoGUI:
         self.hub.set_style_params(self.current_dev_id, brightness_cap=float(b))
 
     def _on_palette_mode_selected(self, choice: str):
-        if "Album Art" in choice:
-            mode = "album_art"
-        elif "Fixed" in choice:
-            mode = "fixed"
-        else:
-            mode = "auto"
+        mode = next((key for key, label in PALETTE_MODES.items() if label == choice), "auto")
         self.style_palette_mode = mode
         self.hub.set_style_params(self.current_dev_id, palette_mode=mode)
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 import secrets
-from typing import Dict, Optional, List, Tuple, Any
+from typing import Dict, Optional, List, Tuple, Any, Literal
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -81,6 +81,7 @@ class AudioConfig(BaseModel):
     blocksize: Optional[int] = Field(default=512, ge=128, le=4096)
     sensitivity: Optional[float] = 1.0
     style: Optional[str] = "auto"
+    palette_mode: Literal["auto", "album_art", "fixed", "blue_hour", "citrus_grove", "rose_quartz"] = "auto"
     accents: Optional[List[str]] = Field(default_factory=lambda: ["beat_flash", "hat_sparkle", "build_tension", "drop_bloom"])
     output_delay_ms: Optional[int] = 0
     latency_lookahead_ms: Optional[float] = Field(default=40.0, ge=0.0, le=250.0)

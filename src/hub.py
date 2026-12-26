@@ -129,6 +129,8 @@ class LightHub:
                 audio_device=self.audio_device, frame_bus=self.frame_bus,
                 arbiter=self.arbiter, audio_coordinator=self.audio_coordinator
             )
+            if audio_cfg.get("palette_mode", "auto") != "auto":
+                ctx.audio_sync.set_style_params(palette_mode=audio_cfg["palette_mode"])
             self.devices[dev_id] = ctx
 
         self.composite_mgr = CompositeSystemManager(self)
